@@ -247,6 +247,12 @@
   letter-spacing: 6rpx;
 }
 
+/* 节气当日：农历行末尾追加 accent 色的「· 冬至」 */
+.cal-term-inline {
+  margin-left: 16rpx;
+  color: var(--accent);
+}
+
 /* 生日当天小提示：大日期右侧的 accent 小字（仅当天有人生日时显示） */
 .cal-bd-tip {
   display: flex;

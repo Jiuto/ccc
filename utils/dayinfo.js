@@ -285,6 +285,61 @@ function lunarDayName(day) {
   return '廿' + LUNAR_DAY_NAMES[ones - 1];
 }
 
+// ===== 二十四节气：按太阳视黄经实时计算（北京时间），不写死日期 =====
+const SOLAR_TERM_NAMES = ['小寒', '大寒', '立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
+  '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'];
+
+// 太阳视黄经（度），jd 为儒略日（低精度公式，时刻误差约 10 分钟内，足以确定节气日期）
+function sunEclipticLongitude(jd) {
+  const t = (jd - 2451545.0) / 36525;
+  const l0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t;
+  const m = (357.52911 + 35999.05029 * t - 0.0001537 * t * t) * Math.PI / 180;
+  const c = (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(m)
+    + (0.019993 - 0.000101 * t) * Math.sin(2 * m)
+    + 0.000289 * Math.sin(3 * m);
+  const omega = (125.04 - 1934.136 * t) * Math.PI / 180;
+  const lambda = l0 + c - 0.00569 - 0.00478 * Math.sin(omega);
+  return ((lambda % 360) + 360) % 360;
+}
+
+// 某年第 index 个节气（0 = 小寒，黄经 285°，此后每 15° 一个）的儒略日时刻
+function solarTermJd(year, index) {
+  const target = (285 + 15 * index) % 360;
+  const month = Math.floor(index / 2) + 1;
+  // 粗略初值：下半月节气约 21 号，其余约 6 号；迭代逼近黄经恰好等于目标值的时刻
+  let jd = Date.UTC(year, month - 1, index % 2 === 0 ? 6 : 21) / 86400000 + 2440587.5;
+  for (let i = 0; i < 8; i++) {
+    let diff = target - sunEclipticLongitude(jd);
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    if (Math.abs(diff) < 0.0001) break;
+    jd += diff * 365.2422 / 360;
+  }
+  return jd;
+}
+
+// 某年 24 节气落在北京时间的月 / 日（按年缓存，每年算一次真实日期）
+const solarTermCache = {};
+function solarTermsOfYear(year) {
+  if (solarTermCache[year]) return solarTermCache[year];
+  const list = [];
+  for (let i = 0; i < 24; i++) {
+    const bj = new Date((solarTermJd(year, i) + 8 / 24 - 2440587.5) * 86400000);
+    list.push({ month: bj.getUTCMonth() + 1, day: bj.getUTCDate() });
+  }
+  solarTermCache[year] = list;
+  return list;
+}
+
+// 某天是不是节气日：是则返回节气名（如「冬至」），否则返回 ''
+function getSolarTerm(year, month, day) {
+  const terms = solarTermsOfYear(year);
+  const first = (month - 1) * 2;
+  if (terms[first].month === month && terms[first].day === day) return SOLAR_TERM_NAMES[first];
+  if (terms[first + 1].month === month && terms[first + 1].day === day) return SOLAR_TERM_NAMES[first + 1];
+  return '';
+}
+
 function getSeason(month) {
   if (month >= 3 && month <= 5) return 'spring';
   if (month >= 6 && month <= 8) return 'summer';
@@ -303,6 +358,7 @@ function getDayInfo(date) {
   const season = SEASONS[seasonKey];
   const lunar = solarToLunar(y, m, d);
   const lunarText = '农历' + (lunar.isLeap ? '闰' : '') + LUNAR_MONTH_NAMES[lunar.month - 1] + '月' + lunarDayName(lunar.day);
+  const solarTerm = getSolarTerm(y, m, d);
 
   // 本周（周一起始）
   const todayIdx = (weekday + 6) % 7;
@@ -332,6 +388,7 @@ function getDayInfo(date) {
     week: WEEK_NAMES[weekday],
     weekEn: WEEK_EN[weekday],
     lunarText,
+    solarTerm,
     isRest,
     dayTypeName: isRest ? '休息日' : '工作日',
     dayTypeEn: isRest ? 'DAY OFF' : 'WORKDAY',
@@ -347,5 +404,6 @@ module.exports = {
   getBadge,
   getMonthGrid,
   getBirthdaysOn,
-  getBirthdaysInMonth
+  getBirthdaysInMonth,
+  getSolarTerm
 };

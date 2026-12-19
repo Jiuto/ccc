@@ -167,6 +167,7 @@ Component({
         week: info.week,
         weekEn: info.weekEn,
         lunarText: info.lunarText,
+        solarTerm: info.solarTerm,
         isRest: info.isRest,
         dayTypeName: info.dayTypeName,
         dayTypeEn: info.dayTypeEn,

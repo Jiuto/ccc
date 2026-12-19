@@ -34,7 +34,7 @@
       </view>
     </view>
     <view class="cal-foot">
-      <text>{{lunarText}}</text>
+      <text>{{lunarText}}<text wx:if="{{solarTerm}}" class="cal-term-inline">· {{solarTerm}}</text></text>
       <text class="cal-phrase">{{phrase}}</text>
     </view>
     <view class="pattern-strip"></view>
