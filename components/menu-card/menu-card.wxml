@@ -67,11 +67,17 @@
   <!-- 搭配模式：最终结果弹窗 -->
   <view class="modal" wx:if="{{showModal}}">
     <view class="modal-content">
-      <view class="copy-pill" bindtap="copyMenuContent">复制</view>
+      <view class="modal-pills">
+        <view class="copy-pill" bindtap="copyMenuContent">复制</view>
+        <view class="copy-pill" bindtap="exportMenuImage">导出</view>
+      </view>
       <view class="modal-caption">MENU</view>
-      <view class="modal-title">今日菜谱</view>
+      <view class="modal-title-row">
+        <input class="modal-title" style="width: {{titleWidth}}rpx;" value="{{menuTitle}}" adjust-position="{{false}}" bindinput="onMenuTitleInput" bindblur="onMenuTitleBlur" bindconfirm="onMenuTitleBlur" />
+        <view class="title-edit-icon"></view>
+      </view>
       <view class="modal-body">
-        <view class="dish-detail" wx:for="{{selectedDishes}}" wx:key="*this">
+        <view class="dish-detail" wx:for="{{selectedDishes}}" wx:key="name">
           <text class="detail-name" user-select="{{true}}">{{item.name}}</text>
           <text class="detail-type" user-select="{{true}}">TYPE · {{item.type}}</text>
           <view class="card-hr"></view>
@@ -84,4 +90,7 @@
 
   <!-- 返回按钮 -->
   <button class="btn btn-outline back-btn" wx:if="{{mode}}" bindtap="backToInitial">返回</button>
+
+  <!-- 导出菜单图片用离屏画布 -->
+  <canvas type="2d" id="exportCanvas" class="export-canvas"></canvas>
 </view>

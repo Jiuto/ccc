@@ -135,6 +135,20 @@
   opacity: 0.6;
 }
 
+/* 弹窗右上角操作组 */
+.modal-pills {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  display: flex;
+  gap: 12rpx;
+  z-index: 10;
+}
+
+.modal-pills .copy-pill {
+  position: static;
+}
+
 .dish-name {
   display: block;
   font-size: 44rpx;
@@ -255,12 +269,60 @@
   margin-bottom: 10rpx;
 }
 
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
 .modal-title {
+  display: block;
+  flex: none;
+  max-width: calc(100% - 40rpx);
+  height: 52rpx;
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
   font-size: 36rpx;
   font-weight: 600;
   letter-spacing: 2rpx;
+  line-height: 52rpx;
   color: var(--text, #F2F2F2);
   text-align: center;
+}
+
+.title-edit-icon {
+  position: relative;
+  flex: none;
+  width: 32rpx;
+  height: 32rpx;
+  transform: rotate(-45deg);
+}
+
+.title-edit-icon::before {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  top: 10rpx;
+  width: 20rpx;
+  height: 12rpx;
+  box-sizing: border-box;
+  border: 2rpx solid var(--text3, #707070);
+  border-left: none;
+  border-radius: 0 2rpx 2rpx 0;
+}
+
+.title-edit-icon::after {
+  content: '';
+  position: absolute;
+  left: 2rpx;
+  top: 12rpx;
+  width: 0;
+  height: 0;
+  border-top: 4rpx solid transparent;
+  border-bottom: 4rpx solid transparent;
+  border-right: 8rpx solid var(--text3, #707070);
 }
 
 .modal-body {
@@ -319,6 +381,16 @@
 
 .back-btn {
   margin-top: 24rpx;
+}
+
+/* 导出用离屏画布 */
+.export-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 640px;
+  height: 480px;
+  pointer-events: none;
 }
 
 @keyframes fadeIn {

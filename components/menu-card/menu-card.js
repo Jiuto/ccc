@@ -360,6 +360,106 @@ const menuOptions = [
 
 const typeOptions = ['荤菜', '半荤', '素菜', '汤', '主食', '小菜', '小吃', '饮品'];
 
+// 导出图片配色（跟随应用当前主题）
+const exportPalettes = {
+  light: {
+    bg: '#F5F5F3',
+    card: '#FFFFFF',
+    border: '#E3E3E0',
+    line: '#ECECE9',
+    text: '#141414',
+    text2: '#6E6E6E',
+    text3: '#A0A0A0'
+  },
+  dark: {
+    bg: '#0C0C0C',
+    card: '#161616',
+    border: '#2A2A2A',
+    line: '#222222',
+    text: '#F2F2F2',
+    text2: '#A8A8A8',
+    text3: '#707070'
+  }
+};
+
+// 读取当前主题对应的导出配色
+function getExportPalette() {
+  let theme = 'light';
+  try {
+    const saved = wx.getStorageSync('app_theme');
+    if (saved === 'dark' || saved === 'light') {
+      theme = saved;
+    }
+  } catch (e) {
+    // 读取失败时使用白色主题
+  }
+  return exportPalettes[theme];
+}
+
+// 按最大宽度折行（保留原文换行）
+function wrapCanvasText(ctx, text, font, maxWidth) {
+  ctx.font = font;
+  const lines = [];
+  String(text == null ? '' : text).split('\n').forEach(paragraph => {
+    if (!paragraph) {
+      lines.push('');
+      return;
+    }
+    let line = '';
+    let lineWidth = 0;
+    for (const ch of paragraph) {
+      const charWidth = ctx.measureText(ch).width;
+      if (line && lineWidth + charWidth > maxWidth) {
+        lines.push(line);
+        line = ch;
+        lineWidth = charWidth;
+      } else {
+        line += ch;
+        lineWidth += charWidth;
+      }
+    }
+    if (line) {
+      lines.push(line);
+    }
+  });
+  return lines;
+}
+
+// 圆角矩形路径
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// 估算标题宽度（rpx），让编辑图标紧跟标题文字
+function estimateTitleWidth(title) {
+  const lines = String(title == null ? '' : title).split('\n');
+  let maxWidth = 0;
+  lines.forEach(line => {
+    let width = 0;
+    for (const ch of line) {
+      const code = ch.codePointAt(0);
+      if (code > 0x2e7f) {
+        width += 36; // 中文等全角字符
+      } else if (ch === ' ') {
+        width += 12;
+      } else {
+        width += 20;
+      }
+      width += 2; // letter-spacing
+    }
+    if (width > maxWidth) {
+      maxWidth = width;
+    }
+  });
+  return Math.min(Math.max(Math.ceil(maxWidth) + 12, 120), 520);
+}
+
 Component({
   data: {
     mode: '', // 'match' 或 'search'
@@ -372,14 +472,19 @@ Component({
     selectedDishes: [], // 已选的菜品
     groupedDishes: [], // 按类型分组的菜品
     showModal: false, // 是否显示弹窗
+    menuTitle: '今日菜谱', // 弹窗标题（可编辑）
+    titleWidth: estimateTitleWidth('今日菜谱'), // 标题输入框宽度（rpx）
   },
 
   methods: {
     // 开始搭配模式
     startMatch() {
+      this._titleDraft = null;
       this.setData({ 
         mode: 'match',
-        selectedDishes: []
+        selectedDishes: [],
+        menuTitle: '今日菜谱',
+        titleWidth: estimateTitleWidth('今日菜谱')
       });
       this.filterMenus();
     },
@@ -473,17 +578,45 @@ Component({
       this.setData({ showModal: true });
     },
 
+    // 编辑弹窗标题（输入时只记入草稿，避免 setData 重排导致 iOS 键盘收起）
+    onMenuTitleInput(e) {
+      this._titleDraft = e.detail.value;
+    },
+
+    // 标题输入框失焦时提交编辑结果并重算宽度
+    onMenuTitleBlur() {
+      this.commitTitleDraft();
+    },
+
+    // 提交标题草稿
+    commitTitleDraft() {
+      if (this._titleDraft == null) return;
+      const value = this._titleDraft;
+      this._titleDraft = null;
+      this.setData({
+        menuTitle: value,
+        titleWidth: estimateTitleWidth(value)
+      });
+    },
+
+    // 获取当前标题（含未失焦的草稿）
+    getMenuTitle() {
+      return this._titleDraft != null ? this._titleDraft : this.data.menuTitle;
+    },
+
     // 关闭弹窗
     closeModal() {
+      this.commitTitleDraft();
       this.setData({ showModal: false });
     },
 
-    // 复制菜单内容到剪贴板
+    // 复制菜单内容到剪贴板（标题取编辑后的结果）
     copyMenuContent() {
-      const { selectedDishes } = this.data;
+      const selectedDishes = this.data.selectedDishes;
+      const menuTitle = this.getMenuTitle();
       
       // 拼接菜单内容
-      let menuText = '今日菜谱\n\n';
+      let menuText = `${menuTitle || '今日菜谱'}\n\n`;
       
       selectedDishes.forEach((dish, index) => {
         menuText += `${index + 1}. 【${dish.name}】\n`;
@@ -508,6 +641,239 @@ Component({
             icon: 'none'
           });
         }
+      });
+    },
+
+    // 将菜单内容导出为图片并保存到相册
+    async exportMenuImage() {
+      if (this._exporting) return;
+      this._exporting = true;
+      wx.showLoading({ title: '生成图片中', mask: true });
+
+      let filePath;
+      try {
+        filePath = await this.generateMenuImage();
+      } catch (err) {
+        wx.hideLoading();
+        wx.showToast({ title: '生成图片失败', icon: 'none' });
+        this._exporting = false;
+        return;
+      }
+      wx.hideLoading();
+
+      try {
+        await this.saveImageToAlbum(filePath);
+        wx.showToast({
+          title: '已保存到相册',
+          icon: 'success',
+          duration: 2000
+        });
+      } catch (err) {
+        if (!err || !err.handled) {
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        }
+      } finally {
+        this._exporting = false;
+      }
+    },
+
+    // 绘制菜单图片，返回临时图片路径
+    async generateMenuImage() {
+      const canvas = await this.getExportCanvas();
+      const ctx = canvas.getContext('2d');
+      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+      const dpr = Math.min(info.pixelRatio || 2, 2);
+      const palette = getExportPalette();
+      const layout = this.buildExportLayout(ctx, this.getMenuTitle(), this.data.selectedDishes, palette);
+
+      // 限制物理尺寸，避免过长图片超出画布限制
+      const scale = Math.min(dpr, 16000 / layout.H);
+      canvas.width = Math.round(layout.W * scale);
+      canvas.height = Math.round(layout.H * scale);
+      ctx.scale(scale, scale);
+
+      this.paintExportLayout(ctx, layout, palette);
+
+      return this.canvasToImageFile(canvas);
+    },
+
+    // 获取离屏画布节点
+    getExportCanvas() {
+      return new Promise((resolve, reject) => {
+        this.createSelectorQuery()
+          .select('#exportCanvas')
+          .fields({ node: true })
+          .exec(res => {
+            const node = res && res[0] && res[0].node;
+            if (node) {
+              resolve(node);
+            } else {
+              reject(new Error('canvas not found'));
+            }
+          });
+      });
+    },
+
+    // 画布转临时图片文件
+    canvasToImageFile(canvas) {
+      return new Promise((resolve, reject) => {
+        wx.canvasToTempFilePath({
+          canvas,
+          success: res => resolve(res.tempFilePath),
+          fail: reject
+        }, this);
+      });
+    },
+
+    // 保存图片到相册（处理相册授权）
+    saveImageToAlbum(filePath) {
+      return new Promise((resolve, reject) => {
+        wx.saveImageToPhotosAlbum({
+          filePath,
+          success: resolve,
+          fail: err => {
+            const msg = (err && err.errMsg) || '';
+            if (/auth|deny|permission/i.test(msg)) {
+              wx.showModal({
+                title: '需要相册权限',
+                content: '请在设置中允许“添加到相册”后重试',
+                confirmText: '去设置',
+                success: res => {
+                  if (res.confirm) {
+                    wx.openSetting({});
+                  }
+                  reject({ handled: true });
+                }
+              });
+            } else {
+              reject(err);
+            }
+          }
+        });
+      });
+    },
+
+    // 计算导出图片排版
+    buildExportLayout(ctx, menuTitle, dishes, palette) {
+      const W = 640;
+      const OUTER = 40;
+      const CARD_PAD = 40;
+      const DISH_PAD = 24;
+      const cardX = OUTER;
+      const cardW = W - OUTER * 2;
+      const contentX = cardX + CARD_PAD;
+      const contentW = cardW - CARD_PAD * 2;
+      const dishTextW = contentW - DISH_PAD * 2;
+
+      const titleFont = 'bold 34px sans-serif';
+      const nameFont = 'bold 30px sans-serif';
+      const typeFont = '20px sans-serif';
+      const contentFont = '24px sans-serif';
+
+      const titleText = String(menuTitle || '').trim() || '今日菜谱';
+      const titleLines = wrapCanvasText(ctx, titleText, titleFont, contentW);
+
+      const texts = [];
+      const boxes = [];
+      const rules = [];
+
+      let y = OUTER + CARD_PAD;
+
+      // 顶部小标题
+      texts.push({ text: 'MENU', x: W / 2, y: y + 13, align: 'center', font: '18px sans-serif', color: palette.text3 });
+      y += 26 + 14;
+
+      // 弹窗标题（居中，支持换行）
+      titleLines.forEach(line => {
+        texts.push({ text: line, x: W / 2, y: y + 24, align: 'center', font: titleFont, color: palette.text });
+        y += 48;
+      });
+      y += 24;
+
+      // 菜品卡片
+      (dishes || []).forEach(dish => {
+        const cardTop = y;
+        let cy = cardTop + DISH_PAD;
+
+        const nameLines = wrapCanvasText(ctx, dish.name, nameFont, dishTextW);
+        nameLines.forEach(line => {
+          texts.push({ text: line, x: contentX + DISH_PAD, y: cy + 21, align: 'left', font: nameFont, color: palette.text });
+          cy += 42;
+        });
+        cy += 4;
+
+        texts.push({ text: `TYPE · ${dish.type}`, x: contentX + DISH_PAD, y: cy + 14, align: 'left', font: typeFont, color: palette.text3 });
+        cy += 28 + 10;
+
+        rules.push({ x1: contentX + DISH_PAD, x2: contentX + contentW - DISH_PAD, y: cy + 1, color: palette.line, width: 2 });
+        cy += 2 + 16;
+
+        const contentLines = wrapCanvasText(ctx, dish.content, contentFont, dishTextW);
+        contentLines.forEach(line => {
+          texts.push({ text: line, x: contentX + DISH_PAD, y: cy + 20, align: 'left', font: contentFont, color: palette.text2 });
+          cy += 40;
+        });
+
+        cy += DISH_PAD;
+        boxes.push({ x: contentX, y: cardTop, w: contentW, h: cy - cardTop, radius: 12, color: palette.border });
+        y = cy + 16;
+      });
+
+      // 卡片底部留白
+      if (dishes && dishes.length) {
+        y -= 16;
+      }
+      y += CARD_PAD;
+      const cardH = y - OUTER;
+
+      return {
+        W,
+        H: y + OUTER,
+        card: { x: cardX, y: OUTER, w: cardW, h: cardH, radius: 20 },
+        boxes,
+        rules,
+        texts
+      };
+    },
+
+    // 绘制导出图片
+    paintExportLayout(ctx, layout, palette) {
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, layout.W, layout.H);
+
+      // 外层主卡片
+      roundRectPath(ctx, layout.card.x, layout.card.y, layout.card.w, layout.card.h, layout.card.radius);
+      ctx.fillStyle = palette.card;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = palette.border;
+      ctx.stroke();
+
+      // 菜品卡片边框
+      layout.boxes.forEach(box => {
+        roundRectPath(ctx, box.x, box.y, box.w, box.h, box.radius);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = box.color;
+        ctx.stroke();
+      });
+
+      // 分隔线
+      layout.rules.forEach(rule => {
+        ctx.beginPath();
+        ctx.moveTo(rule.x1, rule.y);
+        ctx.lineTo(rule.x2, rule.y);
+        ctx.lineWidth = rule.width;
+        ctx.strokeStyle = rule.color;
+        ctx.stroke();
+      });
+
+      // 文本
+      ctx.textBaseline = 'middle';
+      layout.texts.forEach(item => {
+        ctx.font = item.font;
+        ctx.fillStyle = item.color;
+        ctx.textAlign = item.align;
+        ctx.fillText(item.text, item.x, item.y);
       });
     },
 
@@ -564,6 +930,7 @@ Component({
 
     // 返回初始状态
     backToInitial() {
+      this._titleDraft = null;
       this.setData({
         mode: '',
         typeIndex: 0,
@@ -571,7 +938,9 @@ Component({
         currentDish: null,
         selectedDishes: [],
         groupedDishes: [],
-        showModal: false
+        showModal: false,
+        menuTitle: '今日菜谱',
+        titleWidth: estimateTitleWidth('今日菜谱')
       });
     },
   }
