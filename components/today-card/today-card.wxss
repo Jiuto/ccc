@@ -247,6 +247,26 @@
   letter-spacing: 6rpx;
 }
 
+/* 生日当天小提示：大日期右侧的 accent 小字（仅当天有人生日时显示） */
+.cal-bd-tip {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin: 0 auto 12rpx 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.cal-bd-tip-icon {
+  width: 24rpx;
+  height: 24rpx;
+  flex: none;
+  display: block;
+}
+
 .pattern-strip {
   height: 28rpx;
   margin-top: 24rpx;
@@ -687,6 +707,17 @@
   opacity: 0.6;
 }
 
+/* 月历格里的生日小蛋糕图标（数字下方；颜色已内嵌：普通日 accent / 今天格反色） */
+.cal-bd-mark {
+  position: absolute;
+  left: 50%;
+  bottom: 4rpx;
+  width: 20rpx;
+  height: 20rpx;
+  margin-left: -10rpx;
+  display: block;
+}
+
 /* 月历格里的休 / 班角标：右上角三角背景 + 反色字 */
 .cal-corner {
   position: absolute;
@@ -715,4 +746,60 @@
   font-weight: 500;
   line-height: 1;
   color: var(--bg, #F5F5F3);
+}
+
+/* 月历弹窗底部：本月生日条（当月无人过生日不渲染） */
+.bd-foot {
+  margin-top: 20rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--line);
+}
+
+.bd-foot-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.bd-foot-icon {
+  width: 24rpx;
+  height: 24rpx;
+  flex: none;
+  display: block;
+}
+
+.bd-foot-label {
+  font-size: 18rpx;
+  letter-spacing: 4rpx;
+  color: var(--text3, #A0A0A0);
+}
+
+.bd-foot-item {
+  display: flex;
+  align-items: baseline;
+  padding: 10rpx 0;
+}
+
+.bd-foot-day {
+  width: 88rpx;
+  flex: none;
+  font-size: 24rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+  color: var(--text, #141414);
+}
+
+.bd-foot-name {
+  font-size: 24rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+  color: var(--text, #141414);
+}
+
+.bd-foot-tag {
+  margin-left: auto;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: var(--text3, #A0A0A0);
 }

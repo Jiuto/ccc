@@ -8,7 +8,7 @@ const {
   fruitOptions,
   activityOptions
 } = require('../../utils/options.js');
-const { getDayInfo, getMonthGrid } = require('../../utils/dayinfo.js');
+const { getDayInfo, getMonthGrid, getBirthdaysOn, getBirthdaysInMonth } = require('../../utils/dayinfo.js');
 
 const PICK_STORAGE_KEY = 'today_picks';
 
@@ -17,6 +17,60 @@ const CALENDAR_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy5
 const CLOSE_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTk5OTk5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTUgNWwxNCAxNE0xOSA1TDUgMTkiLz48L3N2Zz4=';
 const ARROW_LEFT_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTk5OTk5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE1IDE4bC02LTYgNi02Ii8+PC9zdmc+';
 const ARROW_RIGHT_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTk5OTk5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTkgMThsNi02LTYtNiIvPjwvc3ZnPg==';
+
+// 生日蛋糕图标：SVG → base64 data URI（小程序没有 btoa，手写编码；颜色按当前季节 / 主题动态拼）
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function svgDataUri(svg) {
+  let out = '';
+  for (let i = 0; i < svg.length; i += 3) {
+    const a = svg.charCodeAt(i);
+    const b = i + 1 < svg.length ? svg.charCodeAt(i + 1) : 0;
+    const c = i + 2 < svg.length ? svg.charCodeAt(i + 2) : 0;
+    out += B64_CHARS.charAt(a >> 2);
+    out += B64_CHARS.charAt(((a & 3) << 4) | (b >> 4));
+    out += i + 1 < svg.length ? B64_CHARS.charAt(((b & 15) << 2) | (c >> 6)) : '=';
+    out += i + 2 < svg.length ? B64_CHARS.charAt(c & 63) : '=';
+  }
+  return 'data:image/svg+xml;base64,' + out;
+}
+
+// 线条蛋糕（首页当天提示 / 月历底部条）
+function cakeLineIcon(color) {
+  return svgDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color +
+    '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="16" height="7.5" rx="1.5"/><path d="M12 13V9"/><path d="M12 5.4c.9 1.1.9 2.4 0 3.4-.9-1-.9-2.3 0-3.4z"/></svg>'
+  );
+}
+
+// 实心蛋糕剪影（月历格内小图标）
+function cakeMarkIcon(color) {
+  return svgDataUri(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' + color +
+    '"><rect x="4" y="14" width="16" height="6.5" rx="1.5"/><rect x="11.2" y="9.5" width="1.6" height="3.6"/><path d="M12 5.2c1.3 1.6 1.3 3.3 0 4.3-1.3-1-1.3-2.7 0-4.3z"/></svg>'
+  );
+}
+
+// 四季点缀色（与 today-card.wxss 的 --accent 定义保持一致，生日图标跟随季节 / 主题变色）
+const SEASON_ACCENT = {
+  spring: { light: '#7C9A6D', dark: '#8FAE7F' },
+  summer: { light: '#5F8AA6', dark: '#7FA6BF' },
+  autumn: { light: '#B08050', dark: '#C79A6B' },
+  winter: { light: '#7E8B99', dark: '#9AA8B8' }
+};
+
+function seasonAccent(season, theme) {
+  const s = SEASON_ACCENT[season] || SEASON_ACCENT.winter;
+  return theme === 'dark' ? s.dark : s.light;
+}
+
+// 某季节下两种主题的线条蛋糕图标（wxml 里按 theme 取）
+function lineCakeIcons(season) {
+  return {
+    light: cakeLineIcon(seasonAccent(season, 'light')),
+    dark: cakeLineIcon(seasonAccent(season, 'dark'))
+  };
+}
 
 const PHOTOS = {
   spring: '/assets/today/spring.jpg',
@@ -80,6 +134,9 @@ Component({
     calMonth: 0,
     calTitle: '',
     calCells: [],
+    calBirthdays: [],
+    cakeLineIcons: {},
+    todayBirthdayTip: '',
     isOtherDay: false,
     titleText: '今日宜',
     listCaption: "TODAY'S LIST"
@@ -132,11 +189,16 @@ Component({
         picks = this.generatePicks();
       }
 
+      // 每天实时判断今天是不是有人生日
+      const bdNames = getBirthdaysOn(now);
+
       this.setData(Object.assign({}, this.dayFields(info), {
         topCaption: info.topCaption,
         isOtherDay: false,
         titleText: '今日宜',
         listCaption: "TODAY'S LIST",
+        cakeLineIcons: lineCakeIcons(info.season),
+        todayBirthdayTip: bdNames.length ? bdNames.join('、') + ' 生日' : '',
         eat: picks.eat,
         drink: picks.drink,
         fruits: picks.fruits,
@@ -163,11 +225,14 @@ Component({
       const dd = date.getDate();
       this._viewDate = date;
       this._dateKey = info.dateKey;
+      const bdNames = getBirthdaysOn(date);
       this.setData(Object.assign({}, this.dayFields(info), {
         topCaption: 'THAT DAY · ' + (mm < 10 ? '0' + mm : mm) + ' / ' + (dd < 10 ? '0' + dd : dd),
         isOtherDay: true,
         titleText: '那日宜',
         listCaption: "THAT DAY'S LIST",
+        cakeLineIcons: lineCakeIcons(info.season),
+        todayBirthdayTip: bdNames.length ? bdNames.join('、') + ' 生日' : '',
         eat: pickOne(eatPool),
         drink: pickOne(drinkPool),
         fruits: pickFruits(),
@@ -306,12 +371,29 @@ Component({
       this.showMonth(year, month);
     },
 
+    // 切到某月：格子里标出生日当天的小图标，底部列出当月生日（每次打开 / 切换月份都实时算）
     showMonth(year, month) {
+      const birthdays = getBirthdaysInMonth(year, month);
+      const bdDays = {};
+      birthdays.forEach(b => {
+        bdDays[b.day] = true;
+      });
+      const theme = this.data.theme === 'dark' ? 'dark' : 'light';
+      const markIcon = cakeMarkIcon(seasonAccent(this.data.season, theme));
+      // 今天格是反色块，格里的蛋糕图标也跟着反色
+      const markTodayIcon = cakeMarkIcon(theme === 'dark' ? '#0C0C0C' : '#FFFFFF');
+      const cells = getMonthGrid(year, month, new Date(), this._viewDate).map(cell => {
+        if (cell.day && bdDays[cell.day]) {
+          cell.bdIcon = cell.isToday ? markTodayIcon : markIcon;
+        }
+        return cell;
+      });
       this.setData({
         calYear: year,
         calMonth: month,
         calTitle: year + ' · ' + (month < 10 ? '0' + month : '' + month) + '月',
-        calCells: getMonthGrid(year, month, new Date(), this._viewDate)
+        calCells: cells,
+        calBirthdays: birthdays
       });
     },
 

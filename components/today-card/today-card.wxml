@@ -24,6 +24,10 @@
     </view>
     <view class="cal-main">
       <view class="cal-day">{{day}}</view>
+      <view wx:if="{{todayBirthdayTip}}" class="cal-bd-tip">
+        <image class="cal-bd-tip-icon" src="{{cakeLineIcons[theme]}}" mode="aspectFit" />
+        <text>{{todayBirthdayTip}}</text>
+      </view>
       <view class="cal-side">
         <view class="cal-week">{{week}}</view>
         <view class="cal-week-en">{{weekEn}}</view>
@@ -134,9 +138,22 @@
         <view class="cal-cell" wx:for="{{calCells}}" wx:key="key">
           <view wx:if="{{item.day}}" class="cal-pick {{item.isWeekend ? 'we' : ''}} {{item.isToday ? 'today' : ''}} {{item.isSelected ? 'selected' : ''}}" data-day="{{item.day}}" bindtap="onPickDate" hover-class="cal-pick-hover" hover-stay-time="60">
             <text class="cal-num">{{item.day}}</text>
+            <image wx:if="{{item.bdIcon}}" class="cal-bd-mark" src="{{item.bdIcon}}" mode="aspectFit" />
             <view wx:if="{{item.badge}}" class="cal-corner {{item.badge === '休' ? 'corner-rest' : 'corner-work'}}"></view>
             <text wx:if="{{item.badge}}" class="cal-corner-text">{{item.badge}}</text>
           </view>
+        </view>
+      </view>
+      <!-- 当月生日条（没人过生日的月份不显示） -->
+      <view wx:if="{{calBirthdays.length}}" class="bd-foot">
+        <view class="bd-foot-head">
+          <image class="bd-foot-icon" src="{{cakeLineIcons[theme]}}" mode="aspectFit" />
+          <text class="bd-foot-label">BIRTHDAY</text>
+        </view>
+        <view class="bd-foot-item" wx:for="{{calBirthdays}}" wx:key="key">
+          <text class="bd-foot-day">{{item.dayText}} 日</text>
+          <text class="bd-foot-name">{{item.name}}</text>
+          <text class="bd-foot-tag">{{item.tag}}</text>
         </view>
       </view>
     </view>

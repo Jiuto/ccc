@@ -77,6 +77,20 @@ function pad2(n) {
   return n < 10 ? '0' + n : '' + n;
 }
 
+// 生日列表（每年重复）：type 为 solar = 阳历，lunar = 农历（按每年非闰月实时换算成对应的公历日期）
+const BIRTHDAYS = [
+  { name: '聪仔', type: 'solar', month: 2, day: 13 },
+  { name: '高小小', type: 'lunar', month: 2, day: 2 },
+  { name: '麻麻', type: 'lunar', month: 3, day: 3 },
+  { name: '鱼丸', type: 'lunar', month: 3, day: 26 },
+  { name: '部花', type: 'solar', month: 5, day: 23 },
+  { name: '鱼饼', type: 'lunar', month: 5, day: 16 },
+  { name: '冬冬', type: 'lunar', month: 8, day: 1 },
+  { name: '罗麻麻', type: 'lunar', month: 8, day: 23 },
+  { name: '万万', type: 'solar', month: 10, day: 26 },
+  { name: 'PP', type: 'lunar', month: 12, day: 7 }
+];
+
 // 某天的节假日角标：法定放假日返回 '休'，调休上班日返回 '班'，普通日子返回 ''
 function getBadge(date) {
   const yearData = HOLIDAY_DATA[date.getFullYear()];
@@ -127,6 +141,56 @@ function getMonthGrid(year, month, today, selected) {
     });
   }
   return cells;
+}
+
+// 生日的原始日期文本：农历生日「农历 腊月初七」，阳历生日「阳历 02 / 13」
+function birthdayTag(b) {
+  if (b.type === 'lunar') {
+    return '农历 ' + LUNAR_MONTH_NAMES[b.month - 1] + '月' + lunarDayName(b.day);
+  }
+  return '阳历 ' + pad2(b.month) + ' / ' + pad2(b.day);
+}
+
+// 某一天过生日的人名列表（实时判断：阳历直接比对，农历当天换算后比对，闰月不重复过）
+function getBirthdaysOn(date) {
+  const y = date.getFullYear();
+  const m = date.getMonth() + 1;
+  const d = date.getDate();
+  const lunar = solarToLunar(y, m, d);
+  const names = [];
+  BIRTHDAYS.forEach(b => {
+    if (b.type === 'solar') {
+      if (b.month === m && b.day === d) names.push(b.name);
+    } else if (!lunar.isLeap && b.month === lunar.month && b.day === lunar.day) {
+      names.push(b.name);
+    }
+  });
+  return names;
+}
+
+// 某个公历月里的全部生日（打开 / 切换月份时实时计算：农历生日换算成当年对应的公历日），按日升序
+// 返回 [{ key, day, dayText, name, tag }]
+function getBirthdaysInMonth(year, month) {
+  const total = new Date(year, month, 0).getDate();
+  const list = [];
+  for (let d = 1; d <= total; d++) {
+    const lunar = solarToLunar(year, month, d);
+    BIRTHDAYS.forEach(b => {
+      const hit = b.type === 'solar'
+        ? (b.month === month && b.day === d)
+        : (!lunar.isLeap && b.month === lunar.month && b.day === lunar.day);
+      if (hit) {
+        list.push({
+          key: d + '-' + b.name,
+          day: d,
+          dayText: pad2(d),
+          name: b.name,
+          tag: birthdayTag(b)
+        });
+      }
+    });
+  }
+  return list;
 }
 
 // 某农历年闰哪个月，0 为不闰
@@ -281,5 +345,7 @@ module.exports = {
   solarToLunar,
   isRestDate,
   getBadge,
-  getMonthGrid
+  getMonthGrid,
+  getBirthdaysOn,
+  getBirthdaysInMonth
 };
