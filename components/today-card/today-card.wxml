@@ -1,17 +1,18 @@
 <!--components/today-card/today-card.wxml-->
 <view class="today-page theme-{{theme}} season-{{season}}">
-  <!-- 顶部小标 + 换肤 -->
+  <!-- 顶部小标 + 换肤（那日模式把换肤圆点换成「返回今日」） -->
   <view class="top-row">
     <view class="top-caption">{{topCaption}}</view>
-    <view class="swatches">
+    <view wx:if="{{!isOtherDay}}" class="swatches">
       <view class="swatch swatch-light" data-key="light" bindtap="onSwatchTap"></view>
       <view class="swatch swatch-dark" data-key="dark" bindtap="onSwatchTap"></view>
     </view>
+    <view wx:else class="preview-back" bindtap="backToToday">返回今日</view>
   </view>
 
   <!-- 标题 + 季节印章 -->
   <view class="title-row">
-    <view class="h1">今日宜</view>
+    <view class="h1">{{titleText}}</view>
     <view class="seal">{{seal}}</view>
   </view>
 
@@ -37,7 +38,7 @@
 
   <!-- 今日宜清单 -->
   <view class="list-head">
-    <view class="list-caption">TODAY'S LIST</view>
+    <view class="list-caption">{{listCaption}}</view>
     <view class="refresh-btn" bindtap="refreshAll">
       <image class="refresh-icon {{spinning ? 'spinning' : ''}}" src="{{refreshIcon}}" mode="aspectFit" />
     </view>
@@ -45,28 +46,28 @@
   <view class="hr"></view>
 
   <view class="row">
-    <view class="row-tag">宜</view>
+    <view class="row-tag">食</view>
     <view class="row-val chips">
       <view class="chip">{{eat}}</view>
     </view>
     <view class="row-action" data-row="eat" bindtap="refreshRow">换</view>
   </view>
   <view class="row">
-    <view class="row-tag">宜</view>
+    <view class="row-tag">饮</view>
     <view class="row-val chips">
       <view class="chip">{{drink}}</view>
     </view>
     <view class="row-action" data-row="drink" bindtap="refreshRow">换</view>
   </view>
   <view class="row">
-    <view class="row-tag">宜</view>
+    <view class="row-tag">果</view>
     <view class="row-val chips">
       <view class="chip" wx:for="{{fruits}}" wx:key="*this">{{item}}</view>
     </view>
     <view class="row-action" data-row="fruits" bindtap="refreshRow">换</view>
   </view>
   <view class="row">
-    <view class="row-tag">宜</view>
+    <view class="row-tag">事</view>
     <view class="row-val chips">
       <view class="chip">{{act}}</view>
     </view>
@@ -87,6 +88,9 @@
         <view class="dayoff-dot"></view>
         <text class="dayoff-name">{{dayTypeName}}</text>
         <text class="dayoff-en">{{dayTypeEn}}</text>
+        <view class="cal-btn" bindtap="openCalendar">
+          <image class="cal-btn-icon" src="{{calendarIcon}}" mode="aspectFit" />
+        </view>
       </view>
       <view class="dayoff-phrase">{{dayTypePhrase}}</view>
     </view>
@@ -94,6 +98,46 @@
       <view class="wday {{item.isRest ? 'rest' : ''}} {{item.isToday ? 'today' : ''}}" wx:for="{{weekDays}}" wx:key="label">
         <text class="wday-label">{{item.label}}</text>
         <text class="wday-num">{{item.num}}</text>
+        <view wx:if="{{item.badge}}" class="wday-corner {{item.badge === '休' ? 'corner-rest' : 'corner-work'}}"></view>
+        <text wx:if="{{item.badge}}" class="wday-corner-text">{{item.badge}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 月历弹窗 -->
+  <view wx:if="{{showCalendar}}" class="cal-mask" bindtap="closeCalendar" catchtouchmove="noop">
+    <view class="cal-sheet" catchtap="noop">
+      <view class="cal-sheet-head">
+        <view class="cal-head-left">
+          <view class="cal-nav" data-dir="-1" bindtap="shiftMonth">
+            <image class="cal-nav-icon" src="{{arrowLeftIcon}}" mode="aspectFit" />
+          </view>
+          <view class="cal-title">{{calTitle}}</view>
+          <view class="cal-nav" data-dir="1" bindtap="shiftMonth">
+            <image class="cal-nav-icon" src="{{arrowRightIcon}}" mode="aspectFit" />
+          </view>
+        </view>
+        <view class="cal-close" bindtap="closeCalendar">
+          <image class="cal-close-icon" src="{{closeIcon}}" mode="aspectFit" />
+        </view>
+      </view>
+      <view class="cal-weekdays">
+        <text class="cal-wd">一</text>
+        <text class="cal-wd">二</text>
+        <text class="cal-wd">三</text>
+        <text class="cal-wd">四</text>
+        <text class="cal-wd">五</text>
+        <text class="cal-wd we">六</text>
+        <text class="cal-wd we">日</text>
+      </view>
+      <view class="cal-grid">
+        <view class="cal-cell" wx:for="{{calCells}}" wx:key="key">
+          <view wx:if="{{item.day}}" class="cal-pick {{item.isWeekend ? 'we' : ''}} {{item.isToday ? 'today' : ''}} {{item.isSelected ? 'selected' : ''}}" data-day="{{item.day}}" bindtap="onPickDate" hover-class="cal-pick-hover" hover-stay-time="60">
+            <text class="cal-num">{{item.day}}</text>
+            <view wx:if="{{item.badge}}" class="cal-corner {{item.badge === '休' ? 'corner-rest' : 'corner-work'}}"></view>
+            <text wx:if="{{item.badge}}" class="cal-corner-text">{{item.badge}}</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>

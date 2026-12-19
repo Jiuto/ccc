@@ -40,8 +40,93 @@ const SEASONS = {
   winter: { cn: '冬', en: 'WINTER', phrase: '岁将暮' }
 };
 
+// 法定节假日安排（国务院办公厅每年年底发布后手动补充；未收录的年份按周末判断）
+// rest: 放假日期（含周末连休）；work: 调休上班日
+// 2027 年依据：国务院办公厅关于 2027 年部分节假日安排的通知（2026-11-05）
+const HOLIDAY_DATA = {
+  2027: {
+    rest: [
+      // 元旦（1/1 周五至 1/3 周日，不调休）
+      '2027-01-01', '2027-01-02', '2027-01-03',
+      // 春节（2/5 周五至 2/13 周六）
+      '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09',
+      '2027-02-10', '2027-02-11', '2027-02-12', '2027-02-13',
+      // 清明节（4/3 周六至 4/5 周一，不调休）
+      '2027-04-03', '2027-04-04', '2027-04-05',
+      // 劳动节（5/1 周六至 5/5 周三）
+      '2027-05-01', '2027-05-02', '2027-05-03', '2027-05-04', '2027-05-05',
+      // 端午节（6/9 周三，不调休）
+      '2027-06-09',
+      // 中秋节（9/15 周三，不调休）
+      '2027-09-15',
+      // 国庆节（10/1 周五至 10/7 周四）
+      '2027-10-01', '2027-10-02', '2027-10-03', '2027-10-04', '2027-10-05',
+      '2027-10-06', '2027-10-07'
+    ],
+    work: [
+      '2027-01-31', // 春节调休（周日上班）
+      '2027-02-14', // 春节调休（周日上班）
+      '2027-05-08', // 劳动节调休（周六上班）
+      '2027-09-26', // 国庆调休（周日上班）
+      '2027-10-09'  // 国庆调休（周六上班）
+    ]
+  }
+};
+
 function pad2(n) {
   return n < 10 ? '0' + n : '' + n;
+}
+
+// 某天的节假日角标：法定放假日返回 '休'，调休上班日返回 '班'，普通日子返回 ''
+function getBadge(date) {
+  const yearData = HOLIDAY_DATA[date.getFullYear()];
+  if (!yearData) return '';
+  const key = date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+  if (yearData.rest.indexOf(key) !== -1) return '休';
+  if (yearData.work.indexOf(key) !== -1) return '班';
+  return '';
+}
+
+// 判断某天是否休息日：优先法定节假日安排，未收录的年份按周末（周六、周日）判断
+function isRestDate(date) {
+  const badge = getBadge(date);
+  if (badge) return badge === '休';
+  const weekday = date.getDay();
+  return weekday === 0 || weekday === 6;
+}
+
+// 某月的完整日历格子（6 行 × 7 列，周一起始）
+// 每格：key、day（0 为空位）、isWeekend、isRest、isToday、isSelected（当前查看日）、badge
+function getMonthGrid(year, month, today, selected) {
+  const first = new Date(year, month - 1, 1);
+  const startIdx = (first.getDay() + 6) % 7; // 周一 = 0
+  const total = new Date(year, month, 0).getDate();
+  const sameDay = (d, dayNum) => !!(
+    d &&
+    d.getFullYear() === year &&
+    d.getMonth() + 1 === month &&
+    d.getDate() === dayNum
+  );
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const dayNum = i - startIdx + 1;
+    if (dayNum < 1 || dayNum > total) {
+      cells.push({ key: i, day: 0, isWeekend: false, isRest: false, isToday: false, isSelected: false, badge: '' });
+      continue;
+    }
+    const col = i % 7;
+    const dd = new Date(year, month - 1, dayNum);
+    cells.push({
+      key: i,
+      day: dayNum,
+      isWeekend: col >= 5,
+      isRest: isRestDate(dd),
+      isToday: sameDay(today, dayNum),
+      isSelected: sameDay(selected, dayNum),
+      badge: getBadge(dd)
+    });
+  }
+  return cells;
 }
 
 // 某农历年闰哪个月，0 为不闰
@@ -163,12 +248,13 @@ function getDayInfo(date) {
     return {
       label,
       num: dd.getDate(),
-      isRest: i >= 5,
+      isRest: isRestDate(dd),
+      badge: getBadge(dd),
       isToday: i === todayIdx
     };
   });
 
-  const isRest = todayIdx >= 5;
+  const isRest = isRestDate(date);
 
   return {
     dateKey: y + '-' + pad2(m) + '-' + pad2(d),
@@ -192,5 +278,8 @@ function getDayInfo(date) {
 
 module.exports = {
   getDayInfo,
-  solarToLunar
+  solarToLunar,
+  isRestDate,
+  getBadge,
+  getMonthGrid
 };
