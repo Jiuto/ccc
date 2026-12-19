@@ -67,6 +67,11 @@
   letter-spacing: 2rpx;
   color: var(--text, #F2F2F2);
   line-height: 1.4;
+  transition: opacity 0.15s ease-out;
+}
+
+.result-text.rolling {
+  opacity: 0.55;
 }
 
 .result-hint {

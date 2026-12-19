@@ -1,6 +1,7 @@
 // components/fruit-card/fruit-card.js
 
 const { fruitOptions } = require('../../utils/options.js');
+const { rollPick, stopRoll } = require('../../utils/util.js');
 
 Component({
   data: {
@@ -13,15 +14,30 @@ Component({
     fruitOptions: fruitOptions
   },
 
+  lifetimes: {
+    detached() {
+      stopRoll(this);
+    }
+  },
+
   methods: {
     randomPick() {
       const randomIndex = Math.floor(Math.random() * fruitOptions.length);
       const result = fruitOptions[randomIndex];
 
-      this.setData({
-        resultText: result,
-        resultClass: 'result-text',
-        currentResult: result
+      // 抽签滚动：先快速轮播候选文字，定格后再写入当前结果
+      rollPick(this, fruitOptions, result, text => {
+        this.setData({
+          resultText: text,
+          resultClass: 'result-text rolling',
+          currentResult: ''
+        });
+      }, () => {
+        this.setData({
+          resultClass: 'result-text',
+          currentResult: result
+        });
+        wx.vibrateShort({ type: 'light', fail: () => {} });
       });
     },
 
