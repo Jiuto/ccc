@@ -1,21 +1,25 @@
 // index.js
 
 const cardMenus = [
-  { name: '吃什么鸭', emoji: '🍽️' },
-  { name: '菜谱', emoji: '📖' },
-  { name: '喝不喝?', emoji: '🥤' },
-  { name: '挑水果', emoji: '🍓' },
-  { name: '做什么呢', emoji: '🎯' },
-  { name: '买游戏!', emoji: '🎮' }
+  { num: '01', name: '吃什么鸭' },
+  { num: '02', name: '菜谱' },
+  { num: '03', name: '喝不喝?' },
+  { num: '04', name: '挑水果' },
+  { num: '05', name: '做什么呢' },
+  { num: '06', name: '买游戏!' }
 ];
+
+const themes = [
+  { key: 'light', name: '白', navBg: '#F5F5F3', navFront: '#000000' },
+  { key: 'dark', name: '黑', navBg: '#0C0C0C', navFront: '#ffffff' }
+];
+const THEME_STORAGE_KEY = 'app_theme';
 
 Page({
   data: {
     showCelebrate: false,
     confirmedResult: '',
-    celebrateEmoji: '🍽️',
     isSadStyle: false,
-    showTopTip: true,
     currentCard: 0,
     cardMenus: cardMenus,
     showQuickMenu: false,
@@ -24,7 +28,9 @@ Page({
     ballY: 0,
     ballSize: 50,
     ballSnap: 'right',
-    ballTransition: false
+    ballTransition: false,
+    theme: 'light',
+    themes: themes
   },
 
   onLoad() {
@@ -33,11 +39,37 @@ Page({
     this._windowWidth = info.windowWidth;
     this._windowHeight = info.windowHeight;
     this._ballSize = ballSize;
+    const saved = wx.getStorageSync(THEME_STORAGE_KEY);
+    const theme = themes.some(t => t.key === saved) ? saved : 'light';
+    if (saved !== theme) {
+      wx.setStorageSync(THEME_STORAGE_KEY, theme);
+    }
     this.setData({
       ballSize,
       ballX: info.windowWidth - ballSize,
       ballY: Math.round(info.windowHeight * 0.62),
-      ballReady: true
+      ballReady: true,
+      theme
+    });
+    this.applyNavBar(theme);
+  },
+
+  // 切换皮肤并持久化
+  selectTheme(e) {
+    const key = e.currentTarget.dataset.key;
+    if (!key || key === this.data.theme) return;
+    this.setData({ theme: key });
+    wx.setStorageSync(THEME_STORAGE_KEY, key);
+    this.applyNavBar(key);
+  },
+
+  // 同步导航栏颜色
+  applyNavBar(key) {
+    const theme = themes.find(t => t.key === key) || themes[0];
+    wx.setNavigationBarColor({
+      frontColor: theme.navFront,
+      backgroundColor: theme.navBg,
+      fail: () => {}
     });
   },
 
@@ -116,12 +148,10 @@ Page({
   },
 
   onCelebrate(e) {
-    const { result, emoji, isSadStyle } = e.detail;
-    
+    const { result, isSadStyle } = e.detail;
     this.setData({
       showCelebrate: true,
       confirmedResult: result,
-      celebrateEmoji: emoji,
       isSadStyle: isSadStyle
     });
   },
@@ -129,12 +159,6 @@ Page({
   closeCelebrate() {
     this.setData({
       showCelebrate: false
-    });
-  },
-
-  closeTopTip() {
-    this.setData({
-      showTopTip: false
     });
   }
 });

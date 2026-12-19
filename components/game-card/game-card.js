@@ -97,9 +97,8 @@ Component({
 
       const isBuy = Math.random() < probability;
       const result = isBuy ? '买' : '不买';
-      const emoji = isBuy ? '🎮' : '🚫';
 
-      this.triggerEvent('celebrate', { result, emoji, isSadStyle: !isBuy });
+      this.triggerEvent('celebrate', { result, isSadStyle: !isBuy });
       
       if (isBuy) {
         wx.vibrateShort({ type: 'heavy' });

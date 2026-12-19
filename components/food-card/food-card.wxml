@@ -1,64 +1,67 @@
 <view class="container">
-  <view class="title">
-    <text class="info-btn" bindtap="showInfo">💡</text>
-    <text>今天吃什么呢？</text>
+  <view class="page-caption">01 / WHAT TO EAT</view>
+  <view class="head-row">
+    <view class="title">今天吃什么</view>
+    <text class="head-action" bindtap="showInfo">所有选项</text>
   </view>
-  
-  <view class="select-wrapper">
-    <text class="label">选择用餐类型：</text>
-    <picker bindchange="onMealTypeChange" value="{{typeIndex}}" range="{{typeOptions}}">
-      <view class="picker">
-        {{typeOptions[typeIndex]}}
+  <view class="hr"></view>
+
+  <picker bindchange="onMealTypeChange" value="{{typeIndex}}" range="{{typeOptions}}">
+    <view class="select-row">
+      <text class="row-label">用餐类型</text>
+      <view class="row-value">
+        <text>{{typeOptions[typeIndex]}}</text>
+        <text class="caret">▾</text>
       </view>
-    </picker>
-  </view>
-  
-  <button class="btn" bindtap="randomPick">随机选择</button>
-  
-  <view class="result">
+    </view>
+  </picker>
+
+  <view class="result-card">
+    <view class="result-caption">RESULT</view>
     <text class="{{resultClass}}">{{resultText}}</text>
   </view>
 
-  <view class="action-btns">
-    <button class="btn consider-btn" bindtap="addToConsider">可以考虑</button>
-    <button class="btn confirm-btn" bindtap="confirmChoice" wx:if="{{considerList.length === 0}}">就它了！</button>
+  <button class="btn" bindtap="randomPick">随机选择</button>
+
+  <view class="btn-row">
+    <button class="btn btn-outline" bindtap="addToConsider">可以考虑</button>
+    <button class="btn" bindtap="confirmChoice" wx:if="{{considerList.length === 0}}">就它了</button>
   </view>
 
   <view class="consider-section" wx:if="{{considerList.length > 0}}">
     <view class="consider-header">
-      <text class="consider-title">候选列表：</text>
+      <text class="section-label">已考虑 · {{considerList.length}}</text>
       <text class="clear-btn" bindtap="clearConsider">清空</text>
     </view>
-    <view class="consider-list">
-      <view class="consider-item" wx:for="{{considerList}}" wx:key="*this">
+    <view class="chips">
+      <view class="chip" wx:for="{{considerList}}" wx:key="*this">
         <text>{{item}}</text>
-        <text class="delete-btn" data-index="{{index}}" bindtap="removeConsider">×</text>
+        <text class="chip-delete" data-index="{{index}}" bindtap="removeConsider">×</text>
       </view>
     </view>
-    <button class="btn final-btn" bindtap="finalPick">选一个！</button>
+    <button class="btn final-btn" bindtap="finalPick">选一个</button>
     <view class="final-result" wx:if="{{finalResult}}">
-      <text class="final-text">最终决定：{{finalResult}}！</text>
+      <view class="result-caption">FINAL</view>
+      <text class="final-text">{{finalResult}}</text>
     </view>
   </view>
 
   <!-- 选项说明弹窗 -->
-  <view class="info-modal-overlay {{showInfoModal ? 'show' : ''}}" wx:if="{{showInfoModal}}">
-    <view class="info-modal-content">
-      <view class="modal-header">
-        <text class="modal-title">所有选项</text>
-        <text class="modal-emoji">📋</text>
-      </view>
-      
+  <view class="info-modal-overlay" wx:if="{{showInfoModal}}">
+    <view class="modal-panel">
+      <view class="modal-caption">ALL OPTIONS</view>
+      <view class="modal-title">所有选项</view>
+
       <view class="type-section" wx:for="{{mealTypes}}" wx:key="*this">
         <view class="type-title">{{item.name}}</view>
         <view class="option-list">
-          <view class="option-item {{considerSet[item] ? 'selected' : ''}}" wx:for="{{item.options}}" wx:key="*this" bindtap="addFromModal" data-item="{{item}}">
+          <view class="option-item {{considerSet[item] ? 'selected' : ''}}" wx:for="{{item.options}}" wx:key="*this" bindtap="toggleFromModal" data-item="{{item}}">
             <text>{{item}}</text>
-            <text wx:if="{{considerSet[item]}}" class="option-check"> ✓</text>
+            <text wx:if="{{considerSet[item]}}" class="option-check">✓</text>
           </view>
         </view>
       </view>
-      
+
       <button class="btn modal-close-btn" bindtap="closeInfoModal">知道了</button>
     </view>
   </view>

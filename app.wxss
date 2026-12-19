@@ -7,4 +7,37 @@
   justify-content: space-between;
   padding: 200rpx 0;
   box-sizing: border-box;
-} 
+}
+
+/* ================= 皮肤主题变量 ================= */
+/* 白色主题（默认） */
+.theme-light {
+  --bg: #F5F5F3;
+  --card: #FFFFFF;
+  --border: #E3E3E0;
+  --line: #ECECE9;
+  --text: #141414;
+  --text2: #6E6E6E;
+  --text3: #A0A0A0;
+  --btn-bg: #141414;
+  --btn-text: #FFFFFF;
+  --btn-border: #141414;
+  --mask: rgba(0, 0, 0, 0.45);
+  --overlay: rgba(245, 245, 243, 0.97);
+}
+
+/* 黑色主题 */
+.theme-dark {
+  --bg: #0C0C0C;
+  --card: #161616;
+  --border: #2A2A2A;
+  --line: #222222;
+  --text: #F2F2F2;
+  --text2: #A8A8A8;
+  --text3: #707070;
+  --btn-bg: #F2F2F2;
+  --btn-text: #0C0C0C;
+  --btn-border: #4A4A4A;
+  --mask: rgba(0, 0, 0, 0.65);
+  --overlay: rgba(12, 12, 12, 0.97);
+}

@@ -359,22 +359,11 @@ const menuOptions = [
 ];
 
 const typeOptions = ['荤菜', '半荤', '素菜', '汤', '主食', '小菜', '小吃', '饮品'];
-const typeEmoji = {
-  '荤菜': '🥩',
-  '半荤': '🦐',
-  '素菜': '🥬',
-  '汤': '🍲',
-  '主食': '🥟',
-  '小菜': '🥗',
-  '小吃': '🍢',
-  '饮品': '🥤'
-}
 
 Component({
   data: {
     mode: '', // 'match' 或 'search'
     typeOptions: typeOptions,
-    typeEmoji: typeEmoji,
     typeIndex: 0,
     menuOptions: menuOptions,
     filteredMenus: [], // 根据类型筛选后的菜单
@@ -491,14 +480,14 @@ Component({
 
     // 复制菜单内容到剪贴板
     copyMenuContent() {
-      const { selectedDishes, typeEmoji } = this.data;
+      const { selectedDishes } = this.data;
       
       // 拼接菜单内容
-      let menuText = '🥘 今日菜谱 🥘\n\n';
+      let menuText = '今日菜谱\n\n';
       
       selectedDishes.forEach((dish, index) => {
         menuText += `${index + 1}. 【${dish.name}】\n`;
-        menuText += `${typeEmoji[dish.type]}类型：${dish.type}\n`;
+        menuText += `类型：${dish.type}\n`;
         menuText += `${dish.content}\n\n`;
         menuText += '---\n';
       });
@@ -524,11 +513,11 @@ Component({
 
     // 复制当前查看的菜品内容到剪贴板
     copyDishContent() {
-      const { currentDish, typeEmoji } = this.data;
+      const { currentDish } = this.data;
       if (!currentDish) return;
 
       let dishText = `【${currentDish.name}】\n`;
-      dishText += `${typeEmoji[currentDish.type]}类型：${currentDish.type}\n`;
+      dishText += `类型：${currentDish.type}\n`;
       dishText += `${currentDish.content}\n`;
 
       wx.setClipboardData({
