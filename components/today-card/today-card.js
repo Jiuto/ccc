@@ -72,12 +72,20 @@ function lineCakeIcons(season) {
   };
 }
 
+// 每个季节一组横条图，首页按当前季节随机抽一张
 const PHOTOS = {
-  spring: '/assets/today/spring.jpg',
-  summer: '/assets/today/summer.jpg',
-  autumn: '/assets/today/autumn.jpg',
-  winter: '/assets/today/winter.jpg'
+  spring: ['/assets/today/spring-1.jpg', '/assets/today/spring-2.jpg', '/assets/today/spring-3.jpg'],
+  summer: ['/assets/today/summer-1.jpg', '/assets/today/summer-2.jpg', '/assets/today/summer-3.jpg'],
+  autumn: ['/assets/today/autumn-1.jpg', '/assets/today/autumn-2.jpg'],
+  winter: ['/assets/today/winter-1.jpg', '/assets/today/winter-2.jpg']
 };
+
+// 从对应季节的图片组里随机抽一张（多张时尽量避开上一次出现的那张）
+function pickPhoto(season, prev) {
+  const pool = PHOTOS[season] || PHOTOS.winter;
+  const candidates = pool.length > 1 && prev ? pool.filter(item => item !== prev) : pool;
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
 
 function unique(list) {
   const seen = {};
@@ -128,7 +136,7 @@ Component({
     arrowLeftIcon: ARROW_LEFT_ICON,
     arrowRightIcon: ARROW_RIGHT_ICON,
     spinning: false,
-    photo: PHOTOS.winter,
+    photo: PHOTOS.winter[0],
     showCalendar: false,
     calYear: 0,
     calMonth: 0,
@@ -173,7 +181,7 @@ Component({
         dayTypeEn: info.dayTypeEn,
         dayTypePhrase: info.dayTypePhrase,
         weekDays: info.weekDays,
-        photo: PHOTOS[info.season]
+        photo: pickPhoto(info.season, this.data.photo)
       };
     },
 

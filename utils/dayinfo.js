@@ -85,6 +85,8 @@ const BIRTHDAYS = [
   { name: '鱼丸', type: 'lunar', month: 3, day: 26 },
   { name: '部花', type: 'solar', month: 5, day: 23 },
   { name: '鱼饼', type: 'lunar', month: 5, day: 16 },
+  { name: '续宝', type: 'lunar', month: 5, day: 8 },
+  { name: '续宝', type: 'solar', month: 6, day: 6 },
   { name: '冬冬', type: 'lunar', month: 8, day: 1 },
   { name: '罗麻麻', type: 'lunar', month: 8, day: 23 },
   { name: '万万', type: 'solar', month: 10, day: 26 },
