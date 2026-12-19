@@ -341,6 +341,21 @@ const menuOptions = [
     type: '荤菜',
     content: '前置：\n鸡胗冷水焯水，加姜片/料酒去腥，变色后捞出切片\n豆橛子开水烫2min\n做法：\n油热炒鸡胗，炒出水分后盛出，水倒掉\n油热加蒜末/姜丝/小米椒/泡椒/酸豆角/豆橛子炒香，加盐/鸡精/老抽调味，倒入鸡胗大火翻炒均匀，起锅前淋点白醋'
   },
+  {
+    name: '空气炸锅包菜',
+    type: '素菜',
+    content: '做法：\n加油/生抽/烧烤料拌匀，180℃10min'
+  },
+  {
+    name: '竹薯',
+    type: '素菜',
+    content: '做法：\n拍扁刷油180℃20min，撒烧烤料'
+  },
+  {
+    name: '砂锅豆腐煲',
+    type: '荤菜',
+    content: '做法：\n油炒五花肉片，加姜末/蒜末，加蟹味菇炒，转进砂锅加一半开水，加火腿片/笋/老豆腐，炖20min，加白胡椒粉/盐/葱花'
+  },
 ];
 
 const typeOptions = ['荤菜', '半荤', '素菜', '汤', '主食', '小菜', '小吃', '饮品'];
@@ -485,14 +500,39 @@ Component({
         menuText += `${index + 1}. 【${dish.name}】\n`;
         menuText += `${typeEmoji[dish.type]}类型：${dish.type}\n`;
         menuText += `${dish.content}\n\n`;
-        menuText += '---\n\n';
+        menuText += '---\n';
       });
-      
-      menuText += '\n祝你用餐愉快！';
       
       // 复制到剪贴板
       wx.setClipboardData({
         data: menuText,
+        success: () => {
+          wx.showToast({
+            title: '已复制到剪贴板',
+            icon: 'success',
+            duration: 2000
+          });
+        },
+        fail: () => {
+          wx.showToast({
+            title: '复制失败',
+            icon: 'none'
+          });
+        }
+      });
+    },
+
+    // 复制当前查看的菜品内容到剪贴板
+    copyDishContent() {
+      const { currentDish, typeEmoji } = this.data;
+      if (!currentDish) return;
+
+      let dishText = `【${currentDish.name}】\n`;
+      dishText += `${typeEmoji[currentDish.type]}类型：${currentDish.type}\n`;
+      dishText += `${currentDish.content}\n`;
+
+      wx.setClipboardData({
+        data: dishText,
         success: () => {
           wx.showToast({
             title: '已复制到剪贴板',

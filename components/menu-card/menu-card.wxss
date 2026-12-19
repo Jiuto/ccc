@@ -172,9 +172,11 @@
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   border-radius: 30rpx;
   padding: 40rpx;
+  position: relative;
 }
 
 .dish-name {
+  display: block;
   font-size: 44rpx;
   color: #333;
   font-weight: bold;
@@ -182,12 +184,14 @@
 }
 
 .dish-type {
+  display: block;
   font-size: 32rpx;
   color: #666;
   margin-bottom: 16rpx;
 }
 
 .dish-content {
+  display: block;
   font-size: 30rpx;
   color: #888;
   line-height: 1.6;
@@ -400,6 +404,7 @@
 .dish-detail:nth-child(5) { animation-delay: 0.5s; }
 
 .detail-name {
+  display: block;
   font-size: 42rpx;
   color: white;
   font-weight: bold;
@@ -407,6 +412,7 @@
 }
 
 .detail-type {
+  display: block;
   font-size: 30rpx;
   font-weight: bold;
   color: white;
@@ -414,6 +420,7 @@
 }
 
 .detail-content {
+  display: block;
   font-size: 30rpx;
   color: white;
   line-height: 1.5;

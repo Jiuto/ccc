@@ -7,7 +7,7 @@
     <text class="tip-close" bindtap="closeTopTip">✕</text>
   </view>
 
-  <swiper class="card-swiper" indicator-dots="{{true}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#ffffff">
+  <swiper class="card-swiper" current="{{currentCard}}" bindchange="onSwiperChange" indicator-dots="{{true}}" indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#ffffff">
     <!-- 卡片1: 今天吃什么 -->
     <swiper-item>
       <scroll-view class="card-scroll" scroll-y="{{true}}">
@@ -74,5 +74,30 @@
       </view>
     </view>
     <button class="btn close-celebrate-btn {{isSadStyle ? 'sad-btn' : ''}}" bindtap="closeCelebrate">{{isSadStyle ? '好叭！' : '好的！'}}</button>
+  </view>
+
+  <!-- 快捷菜单遮罩 -->
+  <view class="quick-mask" wx:if="{{showQuickMenu}}" bindtap="closeQuickMenu"></view>
+
+  <!-- 快捷菜单九宫格 -->
+  <view class="quick-menu" wx:if="{{showQuickMenu}}">
+    <view class="quick-menu-title">你想干嘛？</view>
+    <view class="quick-grid">
+      <view class="quick-item {{currentCard === index ? 'active' : ''}}" wx:for="{{cardMenus}}" wx:key="name" data-index="{{index}}" bindtap="selectCard">
+        <text class="quick-emoji">{{item.emoji}}</text>
+        <text class="quick-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 悬浮球（可拖动、贴边吸附） -->
+  <view class="float-ball {{ballSnap === 'left' ? 'snap-left' : 'snap-right'}} {{ballTransition ? 'ball-transition' : ''}} {{showQuickMenu ? 'is-open' : ''}}"
+        wx:if="{{ballReady}}"
+        style="left: {{ballX}}px; top: {{ballY}}px; width: {{ballSize}}px; height: {{ballSize}}px;"
+        catchtouchstart="onBallTouchStart"
+        catchtouchmove="onBallTouchMove"
+        catchtouchend="onBallTouchEnd"
+        catchtouchcancel="onBallTouchEnd">
+    <text class="float-ball-icon">{{showQuickMenu ? '✕' : '☰'}}</text>
   </view>
 </view>

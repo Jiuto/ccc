@@ -33,9 +33,13 @@
   <!-- 查菜谱模式：结果显示 -->
   <view class="result-section" wx:if="{{mode === 'search' && currentDish}}">
     <view class="result-card">
-      <view class="dish-name">{{currentDish.name}}</view>
-      <view class="dish-type">{{typeEmoji[currentDish.type]}}类型：{{currentDish.type}}</view>
-      <view class="dish-content">{{currentDish.content}}</view>
+      <!-- 复制按钮 -->
+      <view class="copy-icon" bindtap="copyDishContent">
+        💾
+      </view>
+      <text class="dish-name" user-select="{{true}}">{{currentDish.name}}</text>
+      <text class="dish-type" user-select="{{true}}">{{typeEmoji[currentDish.type]}}类型：{{currentDish.type}}</text>
+      <text class="dish-content" user-select="{{true}}">{{currentDish.content}}</text>
     </view>
   </view>
 
@@ -67,9 +71,9 @@
       </view>
       <view class="modal-body">
         <view class="dish-detail" wx:for="{{selectedDishes}}" wx:key="*this">
-          <view class="detail-name">{{item.name}}</view>
-          <view class="detail-type">{{typeEmoji[item.type]}}类型：{{item.type}}</view>
-          <view class="detail-content">{{item.content}}</view>
+          <text class="detail-name" user-select="{{true}}">{{item.name}}</text>
+          <text class="detail-type" user-select="{{true}}">{{typeEmoji[item.type]}}类型：{{item.type}}</text>
+          <text class="detail-content" user-select="{{true}}">{{item.content}}</text>
         </view>
       </view>
       <button class="btn close-btn" bindtap="closeModal">好的！</button>
