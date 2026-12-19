@@ -1,6 +1,7 @@
 // index.js
 
 const cardMenus = [
+  { num: '00', name: '今日宜', wide: true },
   { num: '01', name: '吃什么鸭' },
   { num: '02', name: '菜谱' },
   { num: '03', name: '喝不喝?' },
@@ -27,7 +28,7 @@ Page({
     ballX: 0,
     ballY: 0,
     ballSize: 50,
-    ballSnap: 'right',
+    ballSnap: 'left',
     ballTransition: false,
     theme: 'light',
     themes: themes
@@ -46,7 +47,7 @@ Page({
     }
     this.setData({
       ballSize,
-      ballX: info.windowWidth - ballSize,
+      ballX: 0,
       ballY: Math.round(info.windowHeight * 0.62),
       ballReady: true,
       theme
@@ -54,10 +55,27 @@ Page({
     this.applyNavBar(theme);
   },
 
+  // 跨天时刷新今日宜
+  onShow() {
+    const todayCard = this.selectComponent('#todayCard');
+    if (todayCard) {
+      todayCard.checkDayChange();
+    }
+  },
+
   // 切换皮肤并持久化
   selectTheme(e) {
-    const key = e.currentTarget.dataset.key;
-    if (!key || key === this.data.theme) return;
+    this.applyTheme(e.currentTarget.dataset.key);
+  },
+
+  // 今日宜顶部换肤圆点
+  onTodayTheme(e) {
+    this.applyTheme(e.detail.key);
+  },
+
+  // 统一应用主题：页面、持久化、导航栏
+  applyTheme(key) {
+    if (!key || key === this.data.theme || !themes.some(t => t.key === key)) return;
     this.setData({ theme: key });
     wx.setStorageSync(THEME_STORAGE_KEY, key);
     this.applyNavBar(key);

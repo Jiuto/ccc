@@ -28,6 +28,7 @@ page {
   box-sizing: border-box;
 }
 
+.card-scroll today-card,
 .card-scroll food-card,
 .card-scroll activity-card,
 .card-scroll drunk-card,
@@ -189,6 +190,13 @@ page {
 
 .quick-item:active {
   opacity: 0.7;
+}
+
+.quick-item.wide {
+  grid-column: 1 / -1;
+  height: 108rpx;
+  flex-direction: row;
+  gap: 14rpx;
 }
 
 .quick-index {

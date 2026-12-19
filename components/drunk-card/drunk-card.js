@@ -1,5 +1,7 @@
 // components/drunk-card/drunk-card.js
 
+const { drinkFlavorOptions, drinkBrands } = require('../../utils/options.js');
+
 Component({
   data: {
     weekDrinkCount: '',
@@ -9,23 +11,9 @@ Component({
     toastMessage: '',
     showInfoModal: false,
     showTypeSelector: false,
-    typeOptions: [
-      '奶味重一点',
-      '茶味重一点',
-      '奶茶味重一点',
-      '果茶',
-      '沙冰',
-      '咖啡'
-    ],
+    typeOptions: drinkFlavorOptions,
     selectedTypeIndex: 0,
-    drinkBrands: {
-      '奶味重一点': ['一点点', '瑞幸（轻轻）'],
-      '茶味重一点': ['霸王茶姬', '凑凑'],
-      '奶茶味重一点': ['古茗', '茶百道', '奈雪', 'CoCo'],
-      '果茶': ['古茗', '茶百道', '奈雪', 'CoCo', '凑凑', '瑞幸'],
-      '沙冰': ['星冰乐', '瑞纳冰', '凑凑', '古茗', 'CoCo'],
-      '咖啡': ['瑞幸', '自己做叭']
-    }
+    drinkBrands: drinkBrands
   },
 
   methods: {

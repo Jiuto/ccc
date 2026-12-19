@@ -1,6 +1,13 @@
 <!--index.wxml-->
 <view class="page-container theme-{{theme}}">
   <swiper class="card-swiper" current="{{currentCard}}" bindchange="onSwiperChange">
+    <!-- 卡片0: 今日宜 -->
+    <swiper-item>
+      <scroll-view class="card-scroll" scroll-y="{{true}}">
+        <today-card id="todayCard" theme="{{theme}}" bind:themeswitch="onTodayTheme" />
+      </scroll-view>
+    </swiper-item>
+
     <!-- 卡片1: 今天吃什么 -->
     <swiper-item>
       <scroll-view class="card-scroll" scroll-y="{{true}}">
@@ -59,9 +66,9 @@
 
   <!-- 快捷菜单 -->
   <view class="quick-menu" wx:if="{{showQuickMenu}}">
-    <view class="quick-menu-title">想去哪张卡片？</view>
+    <view class="quick-menu-title">想干嘛？</view>
     <view class="quick-grid">
-      <view class="quick-item {{currentCard === index ? 'active' : ''}}" wx:for="{{cardMenus}}" wx:key="name" data-index="{{index}}" bindtap="selectCard">
+      <view class="quick-item {{currentCard === index ? 'active' : ''}} {{item.wide ? 'wide' : ''}}" wx:for="{{cardMenus}}" wx:key="name" data-index="{{index}}" bindtap="selectCard">
         <text class="quick-index">{{item.num}}</text>
         <text class="quick-name">{{item.name}}</text>
       </view>

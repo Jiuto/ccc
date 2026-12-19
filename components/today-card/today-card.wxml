@@ -1,0 +1,100 @@
+<!--components/today-card/today-card.wxml-->
+<view class="today-page theme-{{theme}} season-{{season}}">
+  <!-- 顶部小标 + 换肤 -->
+  <view class="top-row">
+    <view class="top-caption">{{topCaption}}</view>
+    <view class="swatches">
+      <view class="swatch swatch-light" data-key="light" bindtap="onSwatchTap"></view>
+      <view class="swatch swatch-dark" data-key="dark" bindtap="onSwatchTap"></view>
+    </view>
+  </view>
+
+  <!-- 标题 + 季节印章 -->
+  <view class="title-row">
+    <view class="h1">今日宜</view>
+    <view class="seal">{{seal}}</view>
+  </view>
+
+  <!-- 日历卡 -->
+  <view class="cal-card">
+    <view class="cal-head">
+      <text>{{dateText}}</text>
+      <text class="cal-season">{{seasonText}}</text>
+    </view>
+    <view class="cal-main">
+      <view class="cal-day">{{day}}</view>
+      <view class="cal-side">
+        <view class="cal-week">{{week}}</view>
+        <view class="cal-week-en">{{weekEn}}</view>
+      </view>
+    </view>
+    <view class="cal-foot">
+      <text>{{lunarText}}</text>
+      <text class="cal-phrase">{{phrase}}</text>
+    </view>
+    <view class="pattern-strip"></view>
+  </view>
+
+  <!-- 今日宜清单 -->
+  <view class="list-head">
+    <view class="list-caption">TODAY'S LIST</view>
+    <view class="refresh-btn" bindtap="refreshAll">
+      <image class="refresh-icon {{spinning ? 'spinning' : ''}}" src="{{refreshIcon}}" mode="aspectFit" />
+    </view>
+  </view>
+  <view class="hr"></view>
+
+  <view class="row">
+    <view class="row-tag">宜</view>
+    <view class="row-val chips">
+      <view class="chip">{{eat}}</view>
+    </view>
+    <view class="row-action" data-row="eat" bindtap="refreshRow">换</view>
+  </view>
+  <view class="row">
+    <view class="row-tag">宜</view>
+    <view class="row-val chips">
+      <view class="chip">{{drink}}</view>
+    </view>
+    <view class="row-action" data-row="drink" bindtap="refreshRow">换</view>
+  </view>
+  <view class="row">
+    <view class="row-tag">宜</view>
+    <view class="row-val chips">
+      <view class="chip" wx:for="{{fruits}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="row-action" data-row="fruits" bindtap="refreshRow">换</view>
+  </view>
+  <view class="row">
+    <view class="row-tag">宜</view>
+    <view class="row-val chips">
+      <view class="chip">{{act}}</view>
+    </view>
+    <view class="row-action" data-row="act" bindtap="refreshRow">换</view>
+  </view>
+
+  <!-- 季节横条照片 -->
+  <view class="illus">
+    <view class="photo-frame">
+      <image class="photo" src="{{photo}}" mode="aspectFill" />
+    </view>
+  </view>
+
+  <!-- 工作日 / 休息日 + 本周日历条 -->
+  <view class="dayoff">
+    <view class="dayoff-head">
+      <view class="dayoff-title">
+        <view class="dayoff-dot"></view>
+        <text class="dayoff-name">{{dayTypeName}}</text>
+        <text class="dayoff-en">{{dayTypeEn}}</text>
+      </view>
+      <view class="dayoff-phrase">{{dayTypePhrase}}</view>
+    </view>
+    <view class="week">
+      <view class="wday {{item.isRest ? 'rest' : ''}} {{item.isToday ? 'today' : ''}}" wx:for="{{weekDays}}" wx:key="label">
+        <text class="wday-label">{{item.label}}</text>
+        <text class="wday-num">{{item.num}}</text>
+      </view>
+    </view>
+  </view>
+</view>

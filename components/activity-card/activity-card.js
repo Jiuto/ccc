@@ -1,30 +1,6 @@
 // components/activity-card/activity-card.js
 
-// 做点什么 - 选项
-const activityOptions = [
-  '看小说',
-  '买买买',
-  '打游戏',
-  '玩俩猫',
-  '刷视频',
-  '看综艺',
-  '玩桌游',
-  '整点吃的',
-  '打扫卫生',
-  '去散步',
-  '跳个操',
-  '出去玩',
-  '打万万',
-  '练个字',
-  '戳毛毡',
-  '画个画',
-  '把我完善一下',
-  '包饺子',
-  '看书',
-  '找麻麻玩',
-  '玩魔方',
-  '拼模型'
-];
+const { activityOptions } = require('../../utils/options.js');
 
 Component({
   data: {

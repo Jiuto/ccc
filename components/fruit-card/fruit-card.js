@@ -1,35 +1,6 @@
 // components/fruit-card/fruit-card.js
 
-const fruitOptions = [
-  '香梨',
-  '蟠桃',
-  '水蜜桃',
-  '凤梨',
-  '甘蔗',
-  '蓝莓',
-  '草莓',
-  '耙耙柑',
-  '砂糖橘',
-  '小番茄',
-  '黄瓜',
-  '哈密瓜',
-  '橙子',
-  '枇杷',
-  '西瓜',
-  '葡萄/提子',
-  '油桃',
-  '李子',
-  '菠萝蜜',
-  '芒果',
-  '荔枝',
-  '冬枣',
-  '橘子',
-  '车厘子',
-  '柚子',
-  '火龙果',
-  '香蕉',
-  '杨梅'
-];
+const { fruitOptions } = require('../../utils/options.js');
 
 Component({
   data: {
